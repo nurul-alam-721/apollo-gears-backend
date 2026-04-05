@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+  DRIVER
+}
+
+enum FuelType {
+  OCTANE
+  HYBRID
+  ELECTRIC
+  DIESEL
+  PETROL
+}
+
+enum CarCondition {
+  NEW
+  USED
+}
+
+enum RentStatus {
+  PENDING
+  ONGOING
+  COMPLETED
+}
+
+enum BidStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  password     String?
+  role         UserRole @default(USER)
+  profileImage String?
+  rating       Float    @default(0.0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  rents        Rent[]
+  bids         Bid[]     @relation("DriverBids")
+  payments     Payment[]
+
+  @@map("users")
+}
+
+model Car {
+  id                String       @id @default(uuid())
+  name              String
+  brand             String
+  model             String
+  image             String?
+  rating            Float        @default(0.0)
+  fuelType          FuelType
+  passengerCapacity Int
+  color             String
+  condition         CarCondition
+  isDeleted         Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  rents             Rent[]
+
+  @@map("cars")
+}
+
+model Rent {
+  id            String     @id @default(uuid())
+  userId        String
+  carId         String
+  status        RentStatus @default(PENDING)
+  startingPoint String
+  destination   String
+  isDeleted     Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  user          User       @relation(fields: [userId], references: [id])
+  car           Car        @relation(fields: [carId], references: [id])
+  bids          Bid[]
+  payment       Payment?
+
+  @@map("rents")
+}
+
+model Bid {
+  id             String    @id @default(uuid())
+  rentId         String
+  driverId       String
+  bidAmount      Float
+  status         BidStatus @default(PENDING)
+  driverLocation String
+  isDeleted      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  rent           Rent      @relation(fields: [rentId], references: [id])
+  driver         User      @relation("DriverBids", fields: [driverId], references: [id])
+
+  @@map("bids")
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  amount        Float
+  transactionId String        @unique
+  status        PaymentStatus @default(PENDING)
+  rentId        String        @unique
+  userId        String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  rent          Rent          @relation(fields: [rentId], references: [id])
+  user          User          @relation(fields: [userId], references: [id])
+
+  @@map("payments")
+}

@@ -1,0 +1,962 @@
+{
+  "info": {
+    "_postman_id": "8ca91eca-a6cc-46ec-b365-dae18fe07b93",
+    "name": "Apollo Gears API",
+    "description": "Collection for testing Apollo Gears backend APIs end-to-end, from user creation to payment confirmation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "00 - Initialize Variables",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const random = Math.floor(Math.random() * 1000000);",
+                  "const password = 'Test1234';",
+                  "const userEmail = `user.${random}@example.com`;",
+                  "const driverEmail = `driver.${random}@example.com`;",
+                  "const adminEmail = `admin.${random}@example.com`;",
+                  "pm.collectionVariables.set('userEmail', userEmail);",
+                  "pm.collectionVariables.set('driverEmail', driverEmail);",
+                  "pm.collectionVariables.set('adminEmail', adminEmail);",
+                  "pm.collectionVariables.set('userPassword', password);",
+                  "pm.collectionVariables.set('driverPassword', password);",
+                  "pm.collectionVariables.set('adminPassword', password);",
+                  "pm.collectionVariables.set('carName', `Corolla ${random}`);",
+                  "pm.collectionVariables.set('carBrand', 'Toyota');",
+                  "pm.collectionVariables.set('carModel', 'Corolla');",
+                  "pm.collectionVariables.set('carFuelType', 'PETROL');",
+                  "pm.collectionVariables.set('carPassengerCapacity', 4);",
+                  "pm.collectionVariables.set('carColor', 'White');",
+                  "pm.collectionVariables.set('carCondition', 'USED');",
+                  "pm.collectionVariables.set('startingPoint', 'Point A');",
+                  "pm.collectionVariables.set('destination', 'Point B');",
+                  "pm.collectionVariables.set('bidAmount', 150);",
+                  "pm.collectionVariables.set('driverLocation', 'Downtown');",
+                  "console.log('Initialized collection variables for Apollo Gears test flow.');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Variables initialized', () => true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "01 - Register Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('adminId', response.data.id);",
+                  "pm.test('Admin created', () => pm.response.code === 201);",
+                  "pm.test('Admin ID saved', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{adminEmail}}\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('adminAccessToken', response.data.accessToken);",
+                  "pm.collectionVariables.set('adminId', response.data.user.id);",
+                  "pm.test('Logged in as admin', () => pm.response.code === 200);",
+                  "pm.test('Admin access token saved', () => response.data.accessToken !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('userId', response.data.id);",
+                  "pm.test('User registered', () => pm.response.code === 201);",
+                  "pm.test('User ID exists', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{userEmail}}\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('userAccessToken', response.data.accessToken);",
+                  "pm.collectionVariables.set('userId', response.data.user.id);",
+                  "pm.test('Logged in as user', () => pm.response.code === 200);",
+                  "pm.test('User access token saved', () => response.data.accessToken !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Register Driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('driverId', response.data.id);",
+                  "pm.test('Driver registered', () => pm.response.code === 201);",
+                  "pm.test('Driver ID exists', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{driverEmail}}\",\n  \"email\": \"{{driverEmail}}\",\n  \"password\": \"{{driverPassword}}\",\n  \"role\": \"DRIVER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Login Driver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('driverAccessToken', response.data.accessToken);",
+                  "pm.collectionVariables.set('driverId', response.data.user.id);",
+                  "pm.test('Logged in as driver', () => pm.response.code === 200);",
+                  "pm.test('Driver access token saved', () => response.data.accessToken !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{driverEmail}}\",\n  \"password\": \"{{driverPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "07 - Create Car",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('carId', response.data.id);",
+                  "pm.test('Car created', () => pm.response.code === 201);",
+                  "pm.test('Car ID saved', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{carName}}\",\n  \"brand\": \"{{carBrand}}\",\n  \"model\": \"{{carModel}}\",\n  \"fuelType\": \"{{carFuelType}}\",\n  \"passengerCapacity\": {{carPassengerCapacity}},\n  \"color\": \"{{carColor}}\",\n  \"condition\": \"{{carCondition}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/cars",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cars"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Rents",
+      "item": [
+        {
+          "name": "08 - Create Rent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('rentId', response.data.id);",
+                  "pm.test('Rent created', () => pm.response.code === 201);",
+                  "pm.test('Rent ID saved', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carId\": \"{{carId}}\",\n  \"startingPoint\": \"{{startingPoint}}\",\n  \"destination\": \"{{destination}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rents",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rents"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bids",
+      "item": [
+        {
+          "name": "09 - Create Bid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('bidId', response.data.id);",
+                  "pm.test('Bid created', () => pm.response.code === 201);",
+                  "pm.test('Bid ID saved', () => response.data.id !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{driverAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentId\": \"{{rentId}}\",\n  \"bidAmount\": {{bidAmount}},\n  \"driverLocation\": \"{{driverLocation}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/bids",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Accept Bid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Accepted bid', () => pm.response.code === 200);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/bids/{{bidId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "bids",
+                "{{bidId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "11 - Create Payment Intent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('transactionId', response.data.transactionId);",
+                  "pm.collectionVariables.set('clientSecret', response.data.clientSecret);",
+                  "pm.test('Payment intent created', () => pm.response.code === 200);",
+                  "pm.test('Transaction ID saved', () => response.data.transactionId !== undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentId\": \"{{rentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/create-intent",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments",
+                "create-intent"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Confirm Stripe Payment Intent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('stripeIntentStatus', response.status);",
+                  "pm.test('Stripe payment intent confirmed', () => pm.response.code === 200);",
+                  "pm.test('Stripe intent succeeded', () => response.status === 'succeeded');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{stripeSecretKey}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "payment_method",
+                  "value": "pm_card_visa",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://api.stripe.com/v1/payment_intents/{{transactionId}}/confirm",
+              "protocol": "https",
+              "host": [
+                "api",
+                "stripe",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "payment_intents",
+                "{{transactionId}}",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Confirm Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.collectionVariables.set('paymentId', response.data.id);",
+                  "pm.test('Payment confirmed', () => pm.response.code === 200);",
+                  "pm.test('Payment is marked paid', () => response.data.status === 'PAID');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentId\": \"{{rentId}}\",\n  \"transactionId\": \"{{transactionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Get Payment by Rent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.test('Retrieved payment for rent', () => pm.response.code === 200);",
+                  "pm.test('Payment rentId matches', () => response.data.rentId === pm.collectionVariables.get('rentId'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments/{{rentId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments",
+                "{{rentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15 - List Payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.test('List payments succeeded', () => pm.response.code === 200);",
+                  "pm.test('Payments array returned', () => Array.isArray(response.data));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "payments"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "stripeSecretKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "driverAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "carId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bidId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientSecret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "user.default@example.com",
+      "type": "string"
+    },
+    {
+      "key": "driverEmail",
+      "value": "driver.default@example.com",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin.default@example.com",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "Test1234",
+      "type": "string"
+    },
+    {
+      "key": "driverPassword",
+      "value": "Test1234",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Test1234",
+      "type": "string"
+    },
+    {
+      "key": "carName",
+      "value": "Corolla Default",
+      "type": "string"
+    },
+    {
+      "key": "carBrand",
+      "value": "Toyota",
+      "type": "string"
+    },
+    {
+      "key": "carModel",
+      "value": "Corolla",
+      "type": "string"
+    },
+    {
+      "key": "carFuelType",
+      "value": "PETROL",
+      "type": "string"
+    },
+    {
+      "key": "carPassengerCapacity",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "carColor",
+      "value": "White",
+      "type": "string"
+    },
+    {
+      "key": "carCondition",
+      "value": "USED",
+      "type": "string"
+    },
+    {
+      "key": "startingPoint",
+      "value": "Point A",
+      "type": "string"
+    },
+    {
+      "key": "destination",
+      "value": "Point B",
+      "type": "string"
+    },
+    {
+      "key": "bidAmount",
+      "value": "150",
+      "type": "string"
+    },
+    {
+      "key": "driverLocation",
+      "value": "Downtown",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "driverId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stripeIntentStatus",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
